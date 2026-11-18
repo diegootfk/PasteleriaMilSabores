@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: pasteleria-backend
+
+  # Conexión a MySQL/MariaDB parametrizada con variables de entorno
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/pasteleria_mil_sabores?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Configuración de JPA / Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+# Configuración personalizada de la aplicación
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+    expiration: ${APP_JWT_EXPIRATION:86400000}
+
+  # Cuenta inicial del administrador (Data Seeder)
+  admin:
+    email: ${APP_ADMIN_EMAIL:admin@pasteleria.cl}
+    password: ${APP_ADMIN_PASSWORD:Admin123!}
+
+  # Orígenes permitidos para CORS (separados por coma o '*' con patterns)
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost,http://127.0.0.1}

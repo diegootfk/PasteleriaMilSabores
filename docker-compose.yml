@@ -1,0 +1,82 @@
+services:
+  # ========================================================
+  # Servicio 1: Base de Datos MySQL 8.0
+  # ========================================================
+  mysql:
+    image: mysql:8.0
+    container_name: pasteleria-mysql
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-pasteleria_mil_sabores}
+      MYSQL_USER: ${MYSQL_USER:-pasteleria_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-pasteleria_secret_pass_2026}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_super_secure_pass_2026}
+    volumes:
+      # Volumen persistente para preservar datos entre reinicios
+      - mysql_data:/var/lib/mysql
+    # En producción EC2, MySQL no expone puertos al exterior; solo accesible dentro de pasteleria-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    networks:
+      - pasteleria-network
+
+  # ========================================================
+  # Servicio 2: Backend Spring Boot (Java 21)
+  # ========================================================
+  backend:
+    build:
+      context: ./pasteleria-backend
+      dockerfile: Dockerfile
+    container_name: pasteleria-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-pasteleria_mil_sabores}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-pasteleria_user}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-pasteleria_secret_pass_2026}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+      APP_JWT_EXPIRATION: ${APP_JWT_EXPIRATION:-86400000}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-admin@pasteleria.cl}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-Admin123!}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    # En producción EC2, el backend no expone puertos al exterior; solo Nginx se comunica con él internamente
+    networks:
+      - pasteleria-network
+
+  # ========================================================
+  # Servicio 3: Frontend React + Nginx (Proxy Inverso)
+  # ========================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # En producción con Nginx, las llamadas van a /api
+        VITE_API_URL: /api
+    container_name: pasteleria-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # Puerto 80 para acceso HTTP estándar (o el configurado en .env)
+      - "${FRONTEND_PORT:-80}:80"
+    networks:
+      - pasteleria-network
+
+# ========================================================
+# Red interna y volúmenes persistentes
+# ========================================================
+networks:
+  pasteleria-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local

@@ -1,0 +1,69 @@
+# ==============================================================================
+# .gitignore — Pastelería Mil Sabores (Monorepo Raíz)
+# ==============================================================================
+
+# Variables de entorno y secretos (CRÍTICO)
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+!frontend/.env.example
+
+# Logs y volcados de error
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+dist-ssr/
+frontend/dist-ssr/
+coverage/
+frontend/coverage/
+
+# Java / Maven / Backend
+target/
+pasteleria-backend/target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Volúmenes y datos locales de Docker
+mysql_data/
+docker_data/
+
+# IDEs y Editores de Código
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+!.vscode/extensions.json
+.settings/
+.classpath
+.project
+.factorypath
+.apt_generated/
+.springBeans
+.sts4-cache/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Archivos del Sistema Operativo
+.DS_Store
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
