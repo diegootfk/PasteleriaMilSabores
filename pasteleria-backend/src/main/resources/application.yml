@@ -24,15 +24,19 @@ app:
     secret: ${APP_JWT_SECRET:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
     expiration: ${APP_JWT_EXPIRATION:86400000}
 
-  # Cuenta inicial del administrador (Data Seeder)
+  # Cuenta inicial del administrador (definida exclusivamente por variables de entorno)
   admin:
-    email: ${APP_ADMIN_EMAIL:admin@pasteleria.cl}
-    password: ${APP_ADMIN_PASSWORD:Admin123!}
+    nombre: ${APP_ADMIN_NOMBRE:Administrador}
+    apellido: ${APP_ADMIN_APELLIDO:General}
+    email: ${APP_ADMIN_EMAIL:}
+    password: ${APP_ADMIN_PASSWORD:}
 
-  # Cuenta inicial del vendedor (Data Seeder)
+  # Cuenta inicial opcional del vendedor (definida por variables de entorno)
   vendedor:
-    email: ${APP_VENDEDOR_EMAIL:vendedor@pasteleria.cl}
-    password: ${APP_VENDEDOR_PASSWORD:Vendedor123!}
+    nombre: ${APP_VENDEDOR_NOMBRE:Vendedor}
+    apellido: ${APP_VENDEDOR_APELLIDO:Principal}
+    email: ${APP_VENDEDOR_EMAIL:}
+    password: ${APP_VENDEDOR_PASSWORD:}
 
   # Orígenes permitidos para CORS (separados por coma o '*' con patterns)
   cors:

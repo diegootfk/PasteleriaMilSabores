@@ -1,5 +1,4 @@
-
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import './App.css'
 import MainLayout from './components/templates/MainLayout.jsx'
 import RutaProtegida from './components/organisms/RutaProtegida.jsx'
@@ -24,27 +23,35 @@ import CompraFallida from './pages/CompraFallida.jsx'
 import MisPedidos from './pages/MisPedidos.jsx'
 import DetallePedido from './pages/DetallePedido.jsx'
 
+function RutaTienda({ children }) {
+  return (
+    <RutaProtegida permitirVisitantes rolesPermitidos={['cliente', 'admin']}>
+      {children}
+    </RutaProtegida>
+  )
+}
+
 function App() {
   return (
     <MainLayout>
       <Routes>
-        {/* Páginas principales */}
-        <Route path="/" element={<Home />} />
-        <Route path="/productos" element={<Productos />} />
-        <Route path="/productos/:id" element={<DetalleProducto />} />
-        <Route path="/ofertas" element={<Ofertas />} />
-        <Route path="/categorias" element={<Categorias />} />
-        <Route path="/nosotros" element={<Nosotros />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/blog/:id" element={<DetalleBlog />} />
-        <Route path="/contacto" element={<Contacto />} />
+        {/* Páginas de tienda (visitantes, clientes y administradores; vendedores redirigidos a /vendedor) */}
+        <Route path="/" element={<RutaTienda><Home /></RutaTienda>} />
+        <Route path="/productos" element={<RutaTienda><Productos /></RutaTienda>} />
+        <Route path="/productos/:id" element={<RutaTienda><DetalleProducto /></RutaTienda>} />
+        <Route path="/ofertas" element={<RutaTienda><Ofertas /></RutaTienda>} />
+        <Route path="/categorias" element={<RutaTienda><Categorias /></RutaTienda>} />
+        <Route path="/nosotros" element={<RutaTienda><Nosotros /></RutaTienda>} />
+        <Route path="/blog" element={<RutaTienda><Blog /></RutaTienda>} />
+        <Route path="/blog/:id" element={<RutaTienda><DetalleBlog /></RutaTienda>} />
+        <Route path="/contacto" element={<RutaTienda><Contacto /></RutaTienda>} />
 
         {/* Autenticación */}
         <Route path="/login" element={<Login />} />
-        <Route path="/registro" element={<Registro />} />
+        <Route path="/registro" element={<RutaTienda><Registro /></RutaTienda>} />
 
         {/* Carrito y compras */}
-        <Route path="/carrito" element={<Carrito />} />
+        <Route path="/carrito" element={<RutaTienda><Carrito /></RutaTienda>} />
         <Route
           path="/checkout"
           element={
@@ -53,8 +60,8 @@ function App() {
             </RutaProtegida>
           }
         />
-        <Route path="/compra-exitosa" element={<CompraExitosa />} />
-        <Route path="/compra-fallida" element={<CompraFallida />} />
+        <Route path="/compra-exitosa" element={<RutaTienda><CompraExitosa /></RutaTienda>} />
+        <Route path="/compra-fallida" element={<RutaTienda><CompraFallida /></RutaTienda>} />
 
         {/* Historial de compras del cliente */}
         <Route
@@ -103,6 +110,9 @@ function App() {
             </RutaProtegida>
           }
         />
+
+        {/* Cualquier otra ruta redirige según el rol */}
+        <Route path="*" element={<RutaTienda><Navigate to="/" replace /></RutaTienda>} />
       </Routes>
     </MainLayout>
   )

@@ -133,9 +133,12 @@ function Vendedor({ seccionInicial = 'productos' }) {
         switch (estado?.toLowerCase()) {
             case 'pendiente':
                 return 'warning'
+            case 'confirmado':
+                return 'primary'
             case 'preparando':
             case 'en preparación':
             case 'en preparacion':
+            case 'enviado':
                 return 'info'
             case 'entregado':
                 return 'success'

@@ -1,11 +1,16 @@
 import { Navigate } from 'react-router-dom'
 import { obtenerSesion } from '../../services/usuariosService.js'
 
-function RutaProtegida({ children, soloAdmin = false, rolesPermitidos = null }) {
+function RutaProtegida({
+    children,
+    soloAdmin = false,
+    rolesPermitidos = null,
+    permitirVisitantes = false,
+}) {
     const usuario = obtenerSesion()
 
     if (!usuario) {
-        return <Navigate to="/login" replace />
+        return permitirVisitantes ? children : <Navigate to="/login" replace />
     }
 
     const rolActual = usuario.rol?.toLowerCase()

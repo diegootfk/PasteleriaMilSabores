@@ -27,7 +27,8 @@ La aplicación se compone de 3 servicios orquestados a través de una red intern
 ┌─────────────────────────────────────────────────────────────────┐
 │ SERVICIO 2: pasteleria-backend (Spring Boot 4.1.2 - Java 21)   │
 │  - Expone API REST en el puerto 8080.                           │
-│  - Autenticación JWT y roles CLIENTE / ADMIN.                   │
+│  - Autenticación JWT y roles CLIENTE / VENDEDOR / ADMIN.        │
+│  - Gestión segura de usuarios e inicialización sin defaults.    │
 │  - Bloqueo pesimista y recálculo de precios/stock en servidor.  │
 │  - Espera a que MySQL esté saludable antes de iniciar.         │
 └────────────────────────────────┬────────────────────────────────┘
@@ -85,9 +86,11 @@ MYSQL_LOCAL_PORT=3306
 APP_JWT_SECRET=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
 APP_JWT_EXPIRATION=86400000
 
-# Cuenta Inicial del Administrador
-APP_ADMIN_EMAIL=admin@pasteleria.cl
-APP_ADMIN_PASSWORD=Admin123!
+# Cuenta Inicial del Administrador (sin credenciales predeterminadas en código)
+APP_ADMIN_NOMBRE=Administrador
+APP_ADMIN_APELLIDO=General
+APP_ADMIN_EMAIL=admin@tudominio.cl
+APP_ADMIN_PASSWORD=DefinirPasswordRobusta!2026
 
 # Red y Puertos
 FRONTEND_PORT=80

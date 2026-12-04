@@ -43,16 +43,17 @@ Esta versión incorpora tres módulos estratégicos:
 
 ## 🔐 1. Gestión de Roles y Control de Acceso
 
-### 1.1. Credenciales de Demostración
+### 1.1. Roles del Sistema y Control de Acceso
 
-Para facilitar la evaluación y auditoría académica sin necesidad de registrar cuentas manualmente, el sistema cuenta con dos usuarios predeterminados:
+El sistema trabaja conectado a la API Spring Boot con autenticación JWT y soporta tres roles:
 
-| Rol | Correo Electrónico | Contraseña | Destino tras Login | Acceso Permitido |
-| :--- | :--- | :--- | :---: | :--- |
-| **Administrador** | `admin@pasteleria.cl` | `admin123` | `/admin` | Dashboard completo, Inventario, Catálogo, Pedidos e Impuestos. |
-| **Cliente** | `cliente@pasteleria.cl` | `cliente123` | `/` | Catálogo de productos, Carrito, Checkout y Comprobantes. |
+| Rol | Destino tras Login | Acceso Permitido |
+| :--- | :---: | :--- |
+| **Administrador (`ADMIN`)** | `/admin` | Dashboard completo: Productos, Inventario, Pedidos, Ventas/IVA y **Gestión de usuarios** (alta/edición/activación de `ADMIN` y `VENDEDOR`). |
+| **Vendedor (`VENDEDOR`)** | `/vendedor` | Panel exclusivo de solo lectura para consultar productos, consultar pedidos y ver detalles de pedidos. |
+| **Cliente (`CLIENTE`)** | `/` | Catálogo de productos, Carrito, Checkout, Mis pedidos y Comprobantes. |
 
-> *Nota:* Cualquier usuario nuevo registrado a través de `/registro` se crea automáticamente con el rol `cliente`.
+> *Nota:* El registro público en `/registro` crea exclusivamente cuentas con rol `CLIENTE`. Las cuentas `ADMIN` y `VENDEDOR` solo pueden ser creadas por un administrador autenticado desde la pestaña **Gestión de usuarios**, y el primer administrador se inicializa mediante variables de entorno en el backend (`APP_ADMIN_EMAIL` y `APP_ADMIN_PASSWORD`).
 
 ### 1.2. Redirección Automática Post-Login
 - **Flujo Administrador:** Al ingresar credenciales de administrador, el sistema valida la identidad, almacena la sesión en `milSabores_sesion` y navega automáticamente a `/admin`.
@@ -147,6 +148,7 @@ Accediendo con la cuenta de administrador a `/admin`:
    - 📊 **Control de Inventario:** Tabla de stock con filtros rápidos (*Todos*, *Disponibles*, *Stock bajo*, *Agotados*), botones de ajuste rápido (`-1`, `+1`, `+5`) y campo numérico para ingreso directo con botón *Guardar*.
    - 🧾 **Registro de Pedidos:** Tabla cronológica con id, fecha, datos del cliente, desglose de Neto, IVA, Total y estado.
    - 📈 **Ventas e IVA:** Tarjetas consolidadas de Neto, IVA y Total, junto al ranking de los 5 productos más vendidos.
+   - 👥 **Gestión de usuarios:** Tabla de usuarios registrados (nombre completo, correo, rol, estado, fecha de registro), modal para crear administradores/vendedores y editar o activar/desactivar cuentas.
 
 ---
 
@@ -172,17 +174,20 @@ src/
 ├── components/
 │   ├── atoms/         # Badge, Button, Input, Alert
 │   ├── molecules/     # FormField, QuantityControl (con soporte prop max), SearchBar
-│   ├── organisms/     # CartItem, CartSummary, Footer, Navbar, ProductCard, RutaProtegida
+│   ├── organisms/     # CartItem, CartSummary, Footer, GestionUsuarios, Navbar, ProductCard, RutaProtegida
 │   └── templates/     # AuthLayout, MainLayout, PageHeader
-├── pages/             # 16 Vistas SPA (Home, Productos, DetalleProducto, Ofertas,
-│                      # Categorías, Carrito, Checkout, CompraExitosa, Admin, etc.)
+├── pages/             # Vistas SPA (Home, Productos, DetalleProducto, Ofertas,
+│                      # Categorías, Carrito, Checkout, CompraExitosa, Admin, Vendedor, etc.)
 └── services/
     ├── blogService.js
     ├── carritoService.js     # Validaciones de cantidad y límites de stock
     ├── impuestosService.js   # Lógica centralizada de IVA 19% y formateo CLP
+    ├── pedidosApi.js         # Cliente HTTP JWT para pedidos
     ├── pedidosService.js     # Creación de pedidos, cálculo tributario y descuento de stock
+    ├── productosApi.js       # Cliente HTTP JWT para productos
     ├── productosService.js   # Catálogo de 28 productos, stock, ofertas y CRUD
-    └── usuariosService.js    # Sesión, registro y credenciales demo
+    ├── usuariosApi.js        # Cliente HTTP JWT para gestión de usuarios (/api/usuarios)
+    └── usuariosService.js    # Sesión JWT, login y registro público de clientes
 ```
 
 ---

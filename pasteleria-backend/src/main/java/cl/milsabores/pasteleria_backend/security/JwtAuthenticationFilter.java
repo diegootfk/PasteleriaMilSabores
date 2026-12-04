@@ -52,7 +52,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     Usuario usuario = usuarioRepository.findByEmail(email)
                             .orElse(null);
 
-                    if (usuario != null) {
+                    if (usuario != null && usuario.estaActivo()) {
 
                         String rol = usuario.getRol().toUpperCase();
 

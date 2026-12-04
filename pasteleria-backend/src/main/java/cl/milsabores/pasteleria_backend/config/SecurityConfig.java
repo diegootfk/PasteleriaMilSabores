@@ -1,11 +1,14 @@
-
 package cl.milsabores.pasteleria_backend.config;
 
 import cl.milsabores.pasteleria_backend.security.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -18,7 +21,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import org.springframework.beans.factory.annotation.Value;
+import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
@@ -49,6 +53,25 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
 
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, authException) ->
+                    escribirErrorJson(
+                        response,
+                        request,
+                        HttpStatus.UNAUTHORIZED,
+                        "No autenticado. Debes iniciar sesión con un token válido."
+                    )
+                )
+                .accessDeniedHandler((request, response, accessDeniedException) ->
+                    escribirErrorJson(
+                        response,
+                        request,
+                        HttpStatus.FORBIDDEN,
+                        "No tienes permisos suficientes para realizar esta acción."
+                    )
+                )
+            )
+
             .authorizeHttpRequests(auth -> auth
 
                 // Permitir solicitudes CORS
@@ -56,6 +79,9 @@ public class SecurityConfig {
 
                 // Registro e inicio de sesión públicos
                 .requestMatchers("/api/auth/**").permitAll()
+
+                // Gestión de usuarios exclusiva del administrador
+                .requestMatchers("/api/usuarios", "/api/usuarios/**").hasRole("ADMIN")
 
                 // Consulta pública de productos
                 .requestMatchers(
@@ -144,6 +170,27 @@ public class SecurityConfig {
             );
 
         return http.build();
+    }
+
+    private void escribirErrorJson(
+            HttpServletResponse response,
+            HttpServletRequest request,
+            HttpStatus status,
+            String message
+    ) throws IOException {
+        response.setStatus(status.value());
+        response.setContentType("application/json;charset=UTF-8");
+        String path = request.getRequestURI() != null ? request.getRequestURI().replace("\"", "\\\"") : "";
+        String msg = message != null ? message.replace("\"", "\\\"") : "";
+        String json = String.format(
+            "{\"timestamp\":\"%s\",\"status\":%d,\"error\":\"%s\",\"message\":\"%s\",\"path\":\"%s\"}",
+            LocalDateTime.now(),
+            status.value(),
+            status.getReasonPhrase(),
+            msg,
+            path
+        );
+        response.getWriter().write(json);
     }
 
     @Bean

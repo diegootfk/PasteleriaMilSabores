@@ -20,11 +20,12 @@ export async function registrarUsuario({ nombre, email, password }) {
             }),
         })
 
-        const datos = await respuesta.json()
+        const datos = await respuesta.json().catch(() => ({}))
 
         if (!respuesta.ok) {
             return {
                 ok: false,
+                status: respuesta.status,
                 mensaje: datos.detail || datos.message ||
                     datos.mensaje || 'No se pudo registrar el usuario.',
             }
@@ -58,13 +59,16 @@ export async function iniciarSesion(email, password) {
             }),
         })
 
-        const datos = await respuesta.json()
+        const datos = await respuesta.json().catch(() => ({}))
 
         if (!respuesta.ok) {
             return {
                 ok: false,
+                status: respuesta.status,
                 mensaje: datos.detail || datos.message ||
-                    datos.mensaje || 'Correo electrónico o contraseña incorrectos.',
+                    datos.mensaje || (respuesta.status === 403
+                        ? 'Tu cuenta se encuentra desactivada. Contacta al administrador.'
+                        : 'Correo electrónico o contraseña incorrectos.'),
             }
         }
 

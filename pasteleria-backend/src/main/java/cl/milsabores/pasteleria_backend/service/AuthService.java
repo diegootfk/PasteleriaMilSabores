@@ -37,6 +37,7 @@ public class AuthService {
                 .email(email)
                 .password(passwordEncoder.encode(request.getPassword()))
                 .rol("CLIENTE")
+                .activo(true)
                 .build();
 
         usuario = usuarioRepository.save(usuario);
@@ -46,7 +47,7 @@ public class AuthService {
         return new AuthResponse(
                 token,
                 usuario.getId(),
-                usuario.getNombre(),
+                usuario.getNombreCompleto(),
                 usuario.getEmail(),
                 usuario.getRol(),
                 "Cuenta creada correctamente."
@@ -73,12 +74,19 @@ public class AuthService {
             );
         }
 
+        if (!usuario.estaActivo()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Tu cuenta se encuentra desactivada. Contacta al administrador."
+            );
+        }
+
         String token = jwtService.generarToken(usuario);
 
         return new AuthResponse(
                 token,
                 usuario.getId(),
-                usuario.getNombre(),
+                usuario.getNombreCompleto(),
                 usuario.getEmail(),
                 usuario.getRol(),
                 "Inicio de sesión correcto."

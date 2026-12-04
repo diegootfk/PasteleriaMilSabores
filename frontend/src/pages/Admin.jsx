@@ -17,6 +17,7 @@ import Badge from '../components/atoms/Badge.jsx'
 import Button from '../components/atoms/Button.jsx'
 import SearchBar from '../components/molecules/SearchBar.jsx'
 import FormField from '../components/molecules/FormField.jsx'
+import GestionUsuarios from '../components/organisms/GestionUsuarios.jsx'
 
 const FORMULARIO_VACIO = {
     nombre: '',
@@ -492,6 +493,15 @@ function Admin() {
                                         onClick={() => { setSeccionActiva('impuestos'); setMensaje('') }}
                                     >
                                         📈 Ventas e IVA (19%)
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className={`nav-link text-start py-2 px-3 border-0 ${seccionActiva === 'usuarios' ? 'active' : 'bg-transparent text-dark'}`}
+                                        style={seccionActiva === 'usuarios' ? { backgroundColor: '#75452f' } : {}}
+                                        onClick={() => { setSeccionActiva('usuarios'); setMensaje('') }}
+                                    >
+                                        👥 Gestión de usuarios
                                     </button>
                                 </nav>
                             </div>
@@ -1074,6 +1084,11 @@ function Admin() {
                                     <strong>Fórmula aplicada:</strong> Precio Neto = Total / 1,19 &bull; IVA = Total - Precio Neto &bull; Redondeo exacto a pesos chilenos (CLP).
                                 </div>
                             </div>
+                        )}
+
+                        {/* SECCIÓN 5: GESTIÓN DE USUARIOS */}
+                        {seccionActiva === 'usuarios' && (
+                            <GestionUsuarios sesionActual={sesion} />
                         )}
                     </div>
                 </div>

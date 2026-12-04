@@ -281,6 +281,16 @@ beforeEach(() => {
       })
     }
 
+    // ───── Usuarios (ADMIN) ─────
+
+    if (urlStr.includes('/api/usuarios') && method === 'GET') {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve([]),
+      })
+    }
+
     // ───── Default ─────
 
     return Promise.resolve({

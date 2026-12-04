@@ -58,6 +58,7 @@ class AuthServiceTest {
                 .email("juan@correo.cl")
                 .password("encodedPassword")
                 .rol("CLIENTE")
+                .activo(true)
                 .build();
     }
 
@@ -129,5 +130,20 @@ class AuthServiceTest {
         );
 
         assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatusCode());
+    }
+
+    @Test
+    void iniciarSesion_UsuarioDesactivado_DebeLanzarForbidden() {
+        usuario.setActivo(false);
+        when(usuarioRepository.findByEmail("juan@correo.cl")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("password123", "encodedPassword")).thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> authService.iniciarSesion(loginRequest)
+        );
+
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
+        verify(jwtService, never()).generarToken(any());
     }
 }
