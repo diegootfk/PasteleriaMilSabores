@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,15 +31,17 @@ public class ProductoController {
         return ResponseEntity.ok(productoService.buscarProducto(id));
     }
 
-    // POST: registrar un producto
+    // POST: registrar un producto (solo ADMIN)
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Producto> crearProducto(@Valid @RequestBody Producto producto) {
         Producto nuevoProducto = productoService.crearProducto(producto);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevoProducto);
     }
 
-    // PUT: actualizar un producto
+    // PUT: actualizar un producto (solo ADMIN)
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Producto> actualizarProducto(
             @PathVariable Long id,
             @Valid @RequestBody Producto producto) {
@@ -48,8 +51,9 @@ public class ProductoController {
         );
     }
 
-    // DELETE: eliminar un producto
+    // DELETE: eliminar un producto (solo ADMIN)
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> eliminarProducto(@PathVariable Long id) {
         productoService.eliminarProducto(id);
         return ResponseEntity.noContent().build();

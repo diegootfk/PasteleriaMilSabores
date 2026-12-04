@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -22,6 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @Configuration
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -102,12 +104,12 @@ public class SecurityConfig {
                     "/api/pedidos/**"
                 ).hasAnyRole("CLIENTE", "ADMIN")
 
-                // Consultar todos los pedidos: administrador
+                // Consultar todos los pedidos y sus detalles: administrador y vendedor
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/pedidos",
                     "/api/pedidos/**"
-                ).hasRole("ADMIN")
+                ).hasAnyRole("ADMIN", "VENDEDOR")
 
                 // Modificar pedidos: administrador
                 .requestMatchers(

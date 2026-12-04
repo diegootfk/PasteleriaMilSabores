@@ -29,6 +29,11 @@ app:
     email: ${APP_ADMIN_EMAIL:admin@pasteleria.cl}
     password: ${APP_ADMIN_PASSWORD:Admin123!}
 
+  # Cuenta inicial del vendedor (Data Seeder)
+  vendedor:
+    email: ${APP_VENDEDOR_EMAIL:vendedor@pasteleria.cl}
+    password: ${APP_VENDEDOR_PASSWORD:Vendedor123!}
+
   # Orígenes permitidos para CORS (separados por coma o '*' con patterns)
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost,http://127.0.0.1}

@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,14 +20,16 @@ public class PedidoController {
 
     private final PedidoService pedidoService;
 
-    // ADMIN: consultar todos los pedidos
+    // ADMIN o VENDEDOR: consultar todos los pedidos
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<List<Pedido>> listarPedidos() {
         return ResponseEntity.ok(pedidoService.listarPedidos());
     }
 
-    // ADMIN: consultar un pedido por ID
+    // ADMIN o VENDEDOR: consultar un pedido por ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<Pedido> obtenerPedido(
             @PathVariable String id) {
 
@@ -35,8 +38,9 @@ public class PedidoController {
         );
     }
 
-    // CLIENTE: consultar sus propios pedidos
+    // CLIENTE o ADMIN: consultar sus propios pedidos
     @GetMapping("/mis-pedidos")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'ADMIN')")
     public ResponseEntity<List<Pedido>> listarMisPedidos() {
 
         return ResponseEntity.ok(
@@ -44,8 +48,9 @@ public class PedidoController {
         );
     }
 
-    // CLIENTE: consultar uno de sus propios pedidos
+    // CLIENTE o ADMIN: consultar uno de sus propios pedidos
     @GetMapping("/mis-pedidos/{id}")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'ADMIN')")
     public ResponseEntity<Pedido> obtenerMiPedido(
             @PathVariable String id) {
 
@@ -56,6 +61,7 @@ public class PedidoController {
 
     // CLIENTE o ADMIN: crear pedido
     @PostMapping
+    @PreAuthorize("hasAnyRole('CLIENTE', 'ADMIN')")
     public ResponseEntity<Pedido> crearPedido(
             @Valid @RequestBody Pedido pedido) {
 
@@ -65,6 +71,7 @@ public class PedidoController {
 
     // ADMIN: actualizar estado del pedido
     @PatchMapping("/{id}/estado")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Pedido> actualizarEstado(
             @PathVariable String id,
             @RequestBody Map<String, String> datos) {

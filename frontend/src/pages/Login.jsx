@@ -38,6 +38,8 @@ function Login() {
             setTimeout(() => {
                 if (usuario?.rol === 'admin') {
                     navigate('/admin')
+                } else if (usuario?.rol === 'vendedor') {
+                    navigate('/vendedor')
                 } else {
                     navigate('/')
                 }

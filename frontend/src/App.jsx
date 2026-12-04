@@ -17,6 +17,7 @@ import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
 import Carrito from './pages/Carrito.jsx'
 import Admin from './pages/Admin.jsx'
+import Vendedor from './pages/Vendedor.jsx'
 import Checkout from './pages/Checkout.jsx'
 import CompraExitosa from './pages/CompraExitosa.jsx'
 import CompraFallida from './pages/CompraFallida.jsx'
@@ -47,7 +48,7 @@ function App() {
         <Route
           path="/checkout"
           element={
-            <RutaProtegida>
+            <RutaProtegida rolesPermitidos={['cliente', 'admin']}>
               <Checkout />
             </RutaProtegida>
           }
@@ -59,7 +60,7 @@ function App() {
         <Route
           path="/mis-pedidos"
           element={
-            <RutaProtegida>
+            <RutaProtegida rolesPermitidos={['cliente', 'admin']}>
               <MisPedidos />
             </RutaProtegida>
           }
@@ -69,8 +70,26 @@ function App() {
         <Route
           path="/mis-pedidos/:id"
           element={
-            <RutaProtegida>
+            <RutaProtegida rolesPermitidos={['cliente', 'admin']}>
               <DetallePedido />
+            </RutaProtegida>
+          }
+        />
+
+        {/* Panel de vendedor */}
+        <Route
+          path="/vendedor"
+          element={
+            <RutaProtegida rolesPermitidos={['vendedor']}>
+              <Vendedor seccionInicial="productos" />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/vendedor/pedidos"
+          element={
+            <RutaProtegida rolesPermitidos={['vendedor']}>
+              <Vendedor seccionInicial="pedidos" />
             </RutaProtegida>
           }
         />

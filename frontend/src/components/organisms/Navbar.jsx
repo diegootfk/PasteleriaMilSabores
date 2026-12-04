@@ -6,6 +6,9 @@ function Navbar() {
     const sesion = obtenerSesion()
     const navigate = useNavigate()
 
+    const esVendedor = sesion?.rol?.toLowerCase() === 'vendedor'
+    const esAdmin = sesion?.rol?.toLowerCase() === 'admin'
+
     function handleCerrarSesion() {
         cerrarSesion()
         navigate('/')
@@ -18,7 +21,7 @@ function Navbar() {
     return (
         <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
             <div className="container">
-                <Link className="navbar-brand fw-bold" to="/">
+                <Link className="navbar-brand fw-bold" to={esVendedor ? '/vendedor' : '/'}>
                     Pastelería Mil Sabores
                 </Link>
 
@@ -36,69 +39,19 @@ function Navbar() {
 
                 <div className="collapse navbar-collapse" id="menuPrincipal">
                     <ul className="navbar-nav ms-auto align-items-lg-center">
-                        <li className="nav-item">
-                            <NavLink className={enlaceClase} to="/">
-                                Inicio
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-                            <NavLink className={enlaceClase} to="/productos">
-                                Productos
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-                            <NavLink className={enlaceClase} to="/categorias">
-                                Categorías
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-                            <NavLink className={enlaceClase} to="/ofertas">
-                                Ofertas
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-                            <NavLink className={enlaceClase} to="/blog">
-                                Blog
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-                            <NavLink className={enlaceClase} to="/nosotros">
-                                Nosotros
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-                            <NavLink className={enlaceClase} to="/contacto">
-                                Contacto
-                            </NavLink>
-                        </li>
-
-                        <li className="nav-item">
-                            <NavLink className={enlaceClase} to="/carrito">
-                                Carrito
-                            </NavLink>
-                        </li>
-
-                        {sesion ? (
+                        {esVendedor ? (
                             <>
-                                {sesion.rol === 'admin' ? (
-                                    <li className="nav-item">
-                                        <NavLink className={enlaceClase} to="/admin">
-                                            Administración
-                                        </NavLink>
-                                    </li>
-                                ) : (
-                                    <li className="nav-item">
-                                        <NavLink className={enlaceClase} to="/mis-pedidos">
-                                            Mis pedidos
-                                        </NavLink>
-                                    </li>
-                                )}
+                                <li className="nav-item">
+                                    <NavLink className={enlaceClase} to="/vendedor" end>
+                                        Productos
+                                    </NavLink>
+                                </li>
+
+                                <li className="nav-item">
+                                    <NavLink className={enlaceClase} to="/vendedor/pedidos">
+                                        Pedidos
+                                    </NavLink>
+                                </li>
 
                                 <li className="nav-item">
                                     <button
@@ -112,16 +65,93 @@ function Navbar() {
                         ) : (
                             <>
                                 <li className="nav-item">
-                                    <NavLink className={enlaceClase} to="/login">
-                                        Iniciar sesión
+                                    <NavLink className={enlaceClase} to="/">
+                                        Inicio
                                     </NavLink>
                                 </li>
 
                                 <li className="nav-item">
-                                    <NavLink className={enlaceClase} to="/registro">
-                                        Registrarse
+                                    <NavLink className={enlaceClase} to="/productos">
+                                        Productos
                                     </NavLink>
                                 </li>
+
+                                <li className="nav-item">
+                                    <NavLink className={enlaceClase} to="/categorias">
+                                        Categorías
+                                    </NavLink>
+                                </li>
+
+                                <li className="nav-item">
+                                    <NavLink className={enlaceClase} to="/ofertas">
+                                        Ofertas
+                                    </NavLink>
+                                </li>
+
+                                <li className="nav-item">
+                                    <NavLink className={enlaceClase} to="/blog">
+                                        Blog
+                                    </NavLink>
+                                </li>
+
+                                <li className="nav-item">
+                                    <NavLink className={enlaceClase} to="/nosotros">
+                                        Nosotros
+                                    </NavLink>
+                                </li>
+
+                                <li className="nav-item">
+                                    <NavLink className={enlaceClase} to="/contacto">
+                                        Contacto
+                                    </NavLink>
+                                </li>
+
+                                <li className="nav-item">
+                                    <NavLink className={enlaceClase} to="/carrito">
+                                        Carrito
+                                    </NavLink>
+                                </li>
+
+                                {sesion ? (
+                                    <>
+                                        {esAdmin ? (
+                                            <li className="nav-item">
+                                                <NavLink className={enlaceClase} to="/admin">
+                                                    Administración
+                                                </NavLink>
+                                            </li>
+                                        ) : (
+                                            <li className="nav-item">
+                                                <NavLink className={enlaceClase} to="/mis-pedidos">
+                                                    Mis pedidos
+                                                </NavLink>
+                                            </li>
+                                        )}
+
+                                        <li className="nav-item">
+                                            <button
+                                                className="btn btn-outline-light btn-sm ms-lg-2 my-2 my-lg-0"
+                                                onClick={handleCerrarSesion}
+                                            >
+                                                Cerrar sesión
+                                            </button>
+                                        </li>
+                                    </>
+                                ) : (
+                                    <>
+                                        <li className="nav-item">
+                                            <NavLink className={enlaceClase} to="/login">
+                                                Iniciar sesión
+                                            </NavLink>
+                                        </li>
+
+                                        <li className="nav-item">
+                                            <NavLink className={enlaceClase} to="/registro">
+                                                Registrarse
+                                            </NavLink>
+                                        </li>
+                                    </>
+                                )}
                             </>
                         )}
                     </ul>

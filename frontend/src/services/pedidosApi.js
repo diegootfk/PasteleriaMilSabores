@@ -37,7 +37,7 @@ async function verificarRespuesta(respuesta, mensajeError) {
     }
 }
 
-// ADMIN: obtener todos los pedidos
+// ADMIN o VENDEDOR: obtener todos los pedidos
 export async function listarPedidosApi() {
     const respuesta = await fetch(API_URL, {
         headers: obtenerHeadersAutenticacion(),
@@ -48,7 +48,7 @@ export async function listarPedidosApi() {
     return await respuesta.json()
 }
 
-// ADMIN: obtener un pedido por ID
+// ADMIN o VENDEDOR: obtener un pedido por ID
 export async function obtenerPedidoPorIdApi(id) {
     const respuesta = await fetch(`${API_URL}/${id}`, {
         headers: obtenerHeadersAutenticacion(),
